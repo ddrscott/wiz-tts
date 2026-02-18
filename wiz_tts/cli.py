@@ -16,7 +16,7 @@ from rich.table import Table
 
 from wiz_tts.tts import TextToSpeech
 from wiz_tts.audio import AudioPlayer
-from wiz_tts.voices import VOICE_ADAPTERS, GROQ_VOICES, OPENAI_VOICES, MODEL_OVERRIDES
+from wiz_tts.voices import VOICE_ADAPTERS, GROQ_VOICES, GROQ_ENGLISH_VOICES, GROQ_ARABIC_VOICES, OPENAI_VOICES, MODEL_OVERRIDES
 
 console = Console()
 audio_player = None
@@ -361,14 +361,23 @@ def show_voices():
     """Display a list of configured voices and required environment variables."""
     console.print("[bold]Available TTS Voices[/]\n")
 
-    # Create a table for Groq voices
-    groq_table = Table(title="Groq Voices (PlayAI-TTS)")
-    groq_table.add_column("Voice", style="cyan")
+    # Create a table for Groq Orpheus English voices
+    groq_english_table = Table(title="Groq Orpheus English Voices")
+    groq_english_table.add_column("Voice", style="cyan")
+    groq_english_table.add_column("Model", style="yellow")
 
-    # Add Groq voices to the table
-    groq_voices = sorted([v for v in GROQ_VOICES])
-    for voice in groq_voices:
-        groq_table.add_row(voice)
+    # Add Groq English voices to the table
+    for voice in sorted(GROQ_ENGLISH_VOICES):
+        groq_english_table.add_row(voice, "canopylabs/orpheus-v1-english")
+
+    # Create a table for Groq Orpheus Arabic voices
+    groq_arabic_table = Table(title="Groq Orpheus Arabic (Saudi) Voices")
+    groq_arabic_table.add_column("Voice", style="cyan")
+    groq_arabic_table.add_column("Model", style="yellow")
+
+    # Add Groq Arabic voices to the table
+    for voice in sorted(GROQ_ARABIC_VOICES):
+        groq_arabic_table.add_row(voice, "canopylabs/orpheus-arabic-saudi")
 
     # Create a table for OpenAI voices
     openai_table = Table(title="OpenAI Voices")
@@ -381,9 +390,17 @@ def show_voices():
         openai_table.add_row(voice, "tts-1 / tts-1-hd / gpt-4o-mini-tts")
 
     # Print the tables
-    console.print(groq_table)
+    console.print(groq_english_table)
+    console.print("\n")
+    console.print(groq_arabic_table)
     console.print("\n")
     console.print(openai_table)
+
+    # Show Orpheus vocal directions info
+    console.print("\n[bold cyan]Groq Orpheus Vocal Directions:[/]")
+    console.print("Orpheus supports inline vocal directions in text. Example:")
+    console.print('  "Hello! \\[cheerful] I am so happy to see you."')
+    console.print("Common directions: \\[cheerful], \\[sad], \\[whisper], \\[laugh], \\[sigh], etc.")
 
     # Display warnings about required environment variables
     console.print("\n[bold yellow]Required Environment Variables:[/]")

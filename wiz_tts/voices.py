@@ -3,28 +3,27 @@
 # Mapping of voices to their respective adapters
 VOICE_ADAPTERS = {}
 
-# Groq voices
-GROQ_VOICES = [
-    "Arista-PlayAI",
-    "Atlas-PlayAI",
-    "Basil-PlayAI",
-    "Briggs-PlayAI",
-    "Calum-PlayAI",
-    "Celeste-PlayAI",
-    "Cheyenne-PlayAI",
-    "Chip-PlayAI",
-    "Cillian-PlayAI",
-    "Deedee-PlayAI",
-    "Fritz-PlayAI",
-    "Gail-PlayAI",
-    "Indigo-PlayAI",
-    "Mamaw-PlayAI",
-    "Mason-PlayAI",
-    "Mikail-PlayAI",
-    "Mitch-PlayAI",
-    "Quinn-PlayAI",
-    "Thunder-PlayAI",
+# Groq Orpheus voices
+# English voices (canopylabs/orpheus-v1-english)
+GROQ_ENGLISH_VOICES = [
+    "autumn",
+    "diana",
+    "hannah",
+    "austin",
+    "daniel",
+    "troy",
 ]
+
+# Arabic Saudi dialect voices (canopylabs/orpheus-arabic-saudi)
+GROQ_ARABIC_VOICES = [
+    "fahad",
+    "sultan",
+    "lulwa",
+    "noura",
+]
+
+# Combined Groq voices
+GROQ_VOICES = GROQ_ENGLISH_VOICES + GROQ_ARABIC_VOICES
 
 # OpenAI voices
 OPENAI_VOICES = [
@@ -39,7 +38,12 @@ for voice in GROQ_VOICES:
 for voice in OPENAI_VOICES:
     VOICE_ADAPTERS[voice] = "openai_tts"
 
-# Model overrides for specific adapters
+# Model overrides for specific adapters (default for groq_tts)
 MODEL_OVERRIDES = {
-    "groq_tts": "playai-tts"
+    "groq_tts": "canopylabs/orpheus-v1-english"
+}
+
+# Voice-specific model overrides (Arabic voices need the Arabic model)
+VOICE_MODEL_OVERRIDES = {
+    voice: "canopylabs/orpheus-arabic-saudi" for voice in GROQ_ARABIC_VOICES
 }

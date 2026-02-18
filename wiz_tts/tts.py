@@ -1,7 +1,7 @@
 from typing import AsyncIterator, Tuple
 import importlib
 import asyncio
-from wiz_tts.voices import VOICE_ADAPTERS, MODEL_OVERRIDES
+from wiz_tts.voices import VOICE_ADAPTERS, MODEL_OVERRIDES, VOICE_MODEL_OVERRIDES
 
 class TextToSpeech:
     """Handles text-to-speech generation by selecting the appropriate TTS adapter."""
@@ -10,6 +10,7 @@ class TextToSpeech:
         # Voice configurations are loaded directly from the voices module
         self.voice_adapters = VOICE_ADAPTERS
         self.model_overrides = MODEL_OVERRIDES
+        self.voice_model_overrides = VOICE_MODEL_OVERRIDES
         
     def get_event_loop(self):
         """Get or create an event loop for async operations."""
@@ -53,8 +54,11 @@ class TextToSpeech:
         # Dynamically import the appropriate adapter
         adapter = importlib.import_module(f"wiz_tts.tts_adapters.{adapter_name}")
 
-        # Check if there's a model override for this adapter
-        actual_model = self.model_overrides.get(adapter_name, model)
+        # Check for voice-specific model override first, then adapter model override
+        if voice in self.voice_model_overrides:
+            actual_model = self.voice_model_overrides[voice]
+        else:
+            actual_model = self.model_overrides.get(adapter_name, model)
 
         # Forward to the appropriate adapter
         return adapter.SAMPLE_RATE, adapter.generate_speech(text, voice, instructions, actual_model)
